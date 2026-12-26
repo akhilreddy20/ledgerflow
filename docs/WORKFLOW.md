@@ -107,7 +107,7 @@ If the payer has insufficient funds, a `BusinessError` is thrown. The transactio
 `payment.saga.ts`, `recoverStuckPayments()`, runs every 10 seconds on every replica.
 
 1. Claim up to 50 payments that are non-terminal and have not changed for 30 seconds, using `FOR UPDATE SKIP LOCKED` and an `updated_at` bump. Replicas never work on the same row.
-2. For each claimed payment:
+2. Work the claimed payments with bounded parallelism (`SAGA_RECOVERY_CONCURRENCY`, default 8). Passes never overlap: if a pass is still running when the timer fires, the new one is skipped. For each claimed payment:
    - **PENDING**: re-send `HoldFunds`. The ledger de-duplicates per payment.
    - **CAPTURING / COMPENSATING**: re-send `CaptureHold` / `ReleaseHold`. Both are idempotent.
    - **FUNDS_HELD**: retry the PSP. After `SAGA_TIMEOUT_MS` or `SAGA_MAX_PSP_ATTEMPTS`, **reconcile first** with `GET /v1/payouts/:paymentId`:
@@ -131,16 +131,16 @@ If the payer has insufficient funds, a `BusinessError` is thrown. The transactio
 
 ## 4. Running the chaos scenario
 
-Start payments with short saga timers so the outage scenario finishes in about 30 seconds:
+The outage scenario needs short saga timers, otherwise it would take 5+ minutes. A compose override sets them:
 
 ```bash
-# docker compose: add these under payments.environment and run `docker compose up -d payments`
-SAGA_TIMEOUT_MS=20000
-SAGA_STUCK_AFTER_MS=3000
-SAGA_RECOVERY_INTERVAL_MS=2000
-
+docker compose -f docker-compose.yml -f docker-compose.chaos.yml up -d payments   # SAGA_TIMEOUT_MS=20000 etc.
 npm run e2e -- --chaos
+docker compose up -d payments                                                     # back to normal timers
+# or all three in one go: make chaos
 ```
+
+`e2e --chaos` checks `GET /admin/saga/config` first and stops with these instructions if payments still has the default timers.
 
 Then watch it in the dashboards:
 - **Grafana**: the circuit breaker goes to 2 (open), retries rise, and transitions show `FUNDS_HELD → COMPENSATING`.

@@ -1,0 +1,10 @@
+# Short saga timers so the PSP-outage scenario finishes in ~30s instead of 5 minutes.
+#   docker compose -f docker-compose.yml -f docker-compose.chaos.yml up -d payments
+#   npm run e2e -- --chaos
+# Switch back with: docker compose up -d payments
+services:
+  payments:
+    environment:
+      SAGA_TIMEOUT_MS: "20000"
+      SAGA_STUCK_AFTER_MS: "3000"
+      SAGA_RECOVERY_INTERVAL_MS: "2000"

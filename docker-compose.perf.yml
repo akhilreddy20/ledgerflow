@@ -1,0 +1,18 @@
+# Load-testing profile: turns tracing off (OpenTelemetry auto-instrumentation adds per-request cost)
+# and gives the ledger a bigger DB pool. Use it for k6 runs you intend to report:
+#   docker compose -f docker-compose.yml -f docker-compose.perf.yml up -d --build
+#   docker compose stop kafka-ui grafana jaeger      # optional: free CPU/RAM on a laptop
+services:
+  ledger:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      DB_POOL_SIZE: "40"
+  payments:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+  notifications:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+  psp-simulator:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""

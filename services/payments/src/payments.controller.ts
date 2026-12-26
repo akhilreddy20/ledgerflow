@@ -57,6 +57,12 @@ export class PaymentsController {
     return this.psp.breaker.snapshot();
   }
 
+  /** Effective saga timers (used by `npm run e2e -- --chaos` to check the instance is configured for it). */
+  @Get('admin/saga/config')
+  sagaConfig() {
+    return this.saga.config();
+  }
+
   /** Run one saga recovery pass now (normally runs on a timer). */
   @Post('admin/saga/recover')
   @HttpCode(200)

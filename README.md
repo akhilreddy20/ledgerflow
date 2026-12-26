@@ -126,7 +126,7 @@ npm run e2e                       # end-to-end walkthrough: every check should b
 | http://localhost:3003 | notifications API |
 | http://localhost:3004 | PSP simulator (`GET/POST /admin/chaos`) |
 | http://localhost:16686 | Jaeger: distributed traces (pick `payments-service`) |
-| http://localhost:3000 | Grafana: *LedgerFlow overview* dashboard (no login) |
+| http://localhost:3005 | Grafana: *LedgerFlow overview* dashboard (no login) |
 | http://localhost:9090 | Prometheus |
 | http://localhost:8080 | Kafka UI: topics, partitions, consumer lag, DLQ contents |
 
@@ -192,14 +192,16 @@ TEST_DATABASE_URL=postgres://ledgerflow:ledgerflow@localhost:5432/ledger_test np
 #   proves: no double-spend with 50 concurrent debits, no deadlocks with 200 opposite transfers,
 #   exactly-once idempotency under concurrency, append-only journal, zero drift
 npm run e2e                       # full system, against the running stack
-npm run e2e -- --chaos            # + PSP outage scenario (see docs/WORKFLOW.md for the env vars)
+docker compose -f docker-compose.yml -f docker-compose.chaos.yml up -d payments   # short saga timers
+npm run e2e -- --chaos            # + PSP outage scenario (or simply: make chaos)
 ```
 
 ## Load testing
 
 ```bash
-k6 run load/transfers.js                          # 1500 TPS for 60s against the ledger, then verifies invariants
-k6 run -e RATE=500 -e DURATION=30s load/transfers.js
+docker compose -f docker-compose.yml -f docker-compose.perf.yml up -d --build   # tracing off for load runs
+k6 run load/transfers.js                          # 300 TPS for 60s against the ledger, then verifies invariants
+k6 run -e MODE=ramp -e RATE=1500 load/transfers.js   # ramp up to find your machine's knee
 k6 run -e RATE=200 load/payments.js               # async saga throughput; then: npm run invariants
 ```
 
@@ -235,7 +237,7 @@ curl localhost:3002/admin/stats                            # payments by status
 
 The full suite was run during development against PostgreSQL 16, Redis 7 and a Kafka-protocol-compatible broker:
 
-- 13 unit tests and 10 PostgreSQL integration tests pass. These include 50 concurrent debits giving exactly 10 successes, and 200 opposite-direction transfers giving 0 deadlocks.
+- 15 unit tests and 10 PostgreSQL integration tests pass. These include 50 concurrent debits giving exactly 10 successes, and 200 opposite-direction transfers giving 0 deadlocks.
 - `npm run e2e -- --chaos` passes all checks: happy path, idempotent replay, key reuse (422), PSP decline with compensation, insufficient funds, a slow PSP paid exactly once, and a PSP outage where the breaker opens, the saga times out, the payout is reconciled and the hold is compensated.
 - Poison messages land in the DLQ, and `dlq:replay` lists and replays them.
 - One OpenTelemetry trace covers `POST /payments` → ledger `HoldFunds` → saga `FundsHeld` → `psp.payout` → ledger `CaptureHold` → saga `HoldCaptured`.
@@ -259,6 +261,8 @@ k8s/base, k8s/infra     Kubernetes manifests (kustomize) + KEDA autoscaling
 load/                   k6 scripts
 scripts/                e2e walkthrough, DLQ replay, invariant checker
 docs/                   WORKFLOW, DESIGN (trade-offs), BUILD_GUIDE, INTERVIEW_PREP, LOAD_TESTING, KUBERNETES
+docs/evidence/          captured test / e2e / k6 output (re-capture with scripts/capture-evidence.ps1)
+docker-compose.chaos.yml, docker-compose.perf.yml   overrides for the chaos scenario and load tests
 ```
 
 ## Documentation
