@@ -1,20 +1,18 @@
+# npm test
+# 2026-12-26T23:17:30.4120763+05:30 on DESKTOP-RGQIQD7
+
 
 > ledgerflow@1.0.0 test
 > jest --selectProjects unit
 
 Running one project: unit
-node.exe : PASS unit libs/common/test/retry.spec.ts
-At line:1 char:1
-+ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (PASS unit libs/common/test/retry.spec.ts:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+PASS unit libs/common/test/retry.spec.ts
 PASS unit libs/common/test/circuit-breaker.spec.ts
 PASS unit libs/common/test/idempotency.spec.ts
+PASS unit services/payments/test/saga-recovery.spec.ts
 
-Test Suites: 3 passed, 3 total
-Tests:       13 passed, 13 total
+Test Suites: 4 passed, 4 total
+Tests:       15 passed, 15 total
 Snapshots:   0 total
-Time:        4.849 s, estimated 19 s
+Time:        3.6 s, estimated 5 s
 Ran all test suites.

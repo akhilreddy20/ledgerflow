@@ -1,3 +1,6 @@
+# k6 run --summary-export docs/evidence/k6-transfers.json -e RATE=300 -e DURATION=60s load/transfers.js
+# 2026-12-26T23:20:32.3780842+05:30 on DESKTOP-RGQIQD7
+
 
          /\      Grafana   /‾‾/  
     /\  /  \     |\  __   /  /   
@@ -10,8 +13,8 @@
         script: load/transfers.js
         output: -
 
-     scenarios: (100.00%) 1 scenario, 1000 max VUs, 1m0s max duration (incl. graceful stop):
-              * transfers: 500.00 iterations/s for 30s (maxVUs: 300-1000, gracefulStop: 30s)
+     scenarios: (100.00%) 1 scenario, 600 max VUs, 1m30s max duration (incl. graceful stop):
+              * transfers: 300.00 iterations/s for 1m0s (maxVUs: 100-600, gracefulStop: 30s)
 
 
 Run         [ 100% ] setup()
@@ -20,234 +23,236 @@ transfers   [   0% ]
 Run         [ 100% ] setup()
 transfers   [   0% ]
 
-Run         [ 100% ] setup()
-transfers   [   0% ]
+running (0m03.0s), 021/100 VUs, 11 complete and 0 interrupted iterations
+transfers   [   0% ] 021/100 VUs  0m00.1s/1m0s  300.00 iters/s
 
-Run         [ 100% ] setup()
-transfers   [   0% ]
+running (0m04.0s), 003/100 VUs, 329 complete and 0 interrupted iterations
+transfers   [   2% ] 003/100 VUs  0m01.1s/1m0s  300.00 iters/s
 
-Run         [ 100% ] setup()
-transfers   [   0% ]
+running (0m05.0s), 003/100 VUs, 629 complete and 0 interrupted iterations
+transfers   [   4% ] 003/100 VUs  0m02.1s/1m0s  300.00 iters/s
 
-Run         [ 100% ] setup()
-transfers   [   0% ]
+running (0m06.0s), 008/100 VUs, 924 complete and 0 interrupted iterations
+transfers   [   5% ] 008/100 VUs  0m03.1s/1m0s  300.00 iters/s
 
-Run         [ 100% ] setup()
-transfers   [   0% ]
+running (0m07.0s), 041/100 VUs, 1191 complete and 0 interrupted iterations
+transfers   [   7% ] 041/100 VUs  0m04.1s/1m0s  300.00 iters/s
 
-running (0m07.7s), 0149/0300 VUs, 6 complete and 0 interrupted iterations
-transfers   [   2% ] 0149/0300 VUs  00.6s/30s  500.00 iters/s
+running (0m08.0s), 002/100 VUs, 1530 complete and 0 interrupted iterations
+transfers   [   9% ] 002/100 VUs  0m05.1s/1m0s  300.00 iters/s
 
-running (0m08.7s), 0394/0394 VUs, 28 complete and 0 interrupted iterations
-transfers   [   5% ] 0394/0394 VUs  01.6s/30s  500.00 iters/s
+running (0m09.0s), 002/100 VUs, 1830 complete and 0 interrupted iterations
+transfers   [  10% ] 002/100 VUs  0m06.1s/1m0s  300.00 iters/s
 
-running (0m09.7s), 0457/0457 VUs, 71 complete and 0 interrupted iterations
-transfers   [   9% ] 0457/0457 VUs  02.6s/30s  500.00 iters/s
+running (0m10.0s), 002/100 VUs, 2130 complete and 0 interrupted iterations
+transfers   [  12% ] 002/100 VUs  0m07.1s/1m0s  300.00 iters/s
 
-running (0m10.7s), 0569/0570 VUs, 116 complete and 0 interrupted iterations
-transfers   [  12% ] 0569/0570 VUs  03.6s/30s  500.00 iters/s
+running (0m11.0s), 002/100 VUs, 2430 complete and 0 interrupted iterations
+transfers   [  14% ] 002/100 VUs  0m08.1s/1m0s  300.00 iters/s
 
-running (0m11.7s), 0685/0685 VUs, 158 complete and 0 interrupted iterations
-transfers   [  15% ] 0685/0685 VUs  04.6s/30s  500.00 iters/s
+running (0m12.0s), 002/100 VUs, 2730 complete and 0 interrupted iterations
+transfers   [  15% ] 002/100 VUs  0m09.1s/1m0s  300.00 iters/s
 
-running (0m12.7s), 0743/0744 VUs, 185 complete and 0 interrupted iterations
-transfers   [  19% ] 0743/0744 VUs  05.6s/30s  500.00 iters/s
+running (0m13.0s), 011/100 VUs, 3021 complete and 0 interrupted iterations
+transfers   [  17% ] 011/100 VUs  0m10.1s/1m0s  300.00 iters/s
 
-running (0m13.7s), 0813/0813 VUs, 211 complete and 0 interrupted iterations
-transfers   [  22% ] 0813/0813 VUs  06.6s/30s  500.00 iters/s
+running (0m14.0s), 007/100 VUs, 3325 complete and 0 interrupted iterations
+transfers   [  19% ] 007/100 VUs  0m11.1s/1m0s  300.00 iters/s
 
-running (0m14.7s), 0952/0952 VUs, 264 complete and 0 interrupted iterations
-transfers   [  25% ] 0952/0952 VUs  07.6s/30s  500.00 iters/s
-k6 : time="2026-10-25T18:19:06+05:30" level=warning msg="Insufficient VUs, reached 1000 active VUs and cannot initialize more" 
-executor=constant-arrival-rate scenario=transfers
-At line:4 char:1
-+ k6 run -e RATE=500 -e DURATION=30s load/transfers.js 2>&1 | Out-File  ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (time="2026-10-2...nario=transfers:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+running (0m15.0s), 002/100 VUs, 3630 complete and 0 interrupted iterations
+transfers   [  20% ] 002/100 VUs  0m12.1s/1m0s  300.00 iters/s
 
-running (0m15.7s), 1000/1000 VUs, 292 complete and 0 interrupted iterations
-transfers   [  29% ] 1000/1000 VUs  08.6s/30s  500.00 iters/s
+running (0m16.0s), 002/100 VUs, 3930 complete and 0 interrupted iterations
+transfers   [  22% ] 002/100 VUs  0m13.1s/1m0s  300.00 iters/s
 
-running (0m16.7s), 1000/1000 VUs, 368 complete and 0 interrupted iterations
-transfers   [  32% ] 1000/1000 VUs  09.6s/30s  500.00 iters/s
+running (0m17.0s), 002/100 VUs, 4230 complete and 0 interrupted iterations
+transfers   [  24% ] 002/100 VUs  0m14.1s/1m0s  300.00 iters/s
 
-running (0m17.7s), 1000/1000 VUs, 453 complete and 0 interrupted iterations
-transfers   [  35% ] 1000/1000 VUs  10.6s/30s  500.00 iters/s
+running (0m18.0s), 003/100 VUs, 4529 complete and 0 interrupted iterations
+transfers   [  25% ] 003/100 VUs  0m15.1s/1m0s  300.00 iters/s
 
-running (0m18.7s), 0999/1000 VUs, 501 complete and 0 interrupted iterations
-transfers   [  39% ] 0999/1000 VUs  11.6s/30s  500.00 iters/s
+running (0m19.0s), 002/100 VUs, 4830 complete and 0 interrupted iterations
+transfers   [  27% ] 002/100 VUs  0m16.1s/1m0s  300.00 iters/s
 
-running (0m19.7s), 1000/1000 VUs, 551 complete and 0 interrupted iterations
-transfers   [  42% ] 1000/1000 VUs  12.6s/30s  500.00 iters/s
+running (0m20.0s), 012/100 VUs, 5120 complete and 0 interrupted iterations
+transfers   [  29% ] 012/100 VUs  0m17.1s/1m0s  300.00 iters/s
 
-running (0m20.7s), 1000/1000 VUs, 610 complete and 0 interrupted iterations
-transfers   [  45% ] 1000/1000 VUs  13.6s/30s  500.00 iters/s
+running (0m21.0s), 049/100 VUs, 5383 complete and 0 interrupted iterations
+transfers   [  30% ] 049/100 VUs  0m18.1s/1m0s  300.00 iters/s
 
-running (0m21.7s), 1000/1000 VUs, 698 complete and 0 interrupted iterations
-transfers   [  49% ] 1000/1000 VUs  14.6s/30s  500.00 iters/s
+running (0m22.0s), 021/100 VUs, 5711 complete and 0 interrupted iterations
+transfers   [  32% ] 021/100 VUs  0m19.1s/1m0s  300.00 iters/s
 
-running (0m22.7s), 1000/1000 VUs, 763 complete and 0 interrupted iterations
-transfers   [  52% ] 1000/1000 VUs  15.6s/30s  500.00 iters/s
+running (0m23.0s), 006/100 VUs, 6026 complete and 0 interrupted iterations
+transfers   [  34% ] 006/100 VUs  0m20.1s/1m0s  300.00 iters/s
 
-running (0m23.7s), 1000/1000 VUs, 853 complete and 0 interrupted iterations
-transfers   [  55% ] 1000/1000 VUs  16.6s/30s  500.00 iters/s
+running (0m24.0s), 003/100 VUs, 6329 complete and 0 interrupted iterations
+transfers   [  35% ] 003/100 VUs  0m21.1s/1m0s  300.00 iters/s
 
-running (0m24.7s), 1000/1000 VUs, 905 complete and 0 interrupted iterations
-transfers   [  59% ] 1000/1000 VUs  17.6s/30s  500.00 iters/s
+running (0m25.0s), 003/100 VUs, 6629 complete and 0 interrupted iterations
+transfers   [  37% ] 003/100 VUs  0m22.1s/1m0s  300.00 iters/s
 
-running (0m25.7s), 1000/1000 VUs, 978 complete and 0 interrupted iterations
-transfers   [  62% ] 1000/1000 VUs  18.6s/30s  500.00 iters/s
+running (0m26.0s), 002/100 VUs, 6930 complete and 0 interrupted iterations
+transfers   [  39% ] 002/100 VUs  0m23.1s/1m0s  300.00 iters/s
 
-running (0m26.7s), 0998/1000 VUs, 1086 complete and 0 interrupted iterations
-transfers   [  65% ] 0998/1000 VUs  19.6s/30s  500.00 iters/s
+running (0m27.0s), 006/100 VUs, 7227 complete and 0 interrupted iterations
+transfers   [  40% ] 006/100 VUs  0m24.1s/1m0s  300.00 iters/s
 
-running (0m27.7s), 0999/1000 VUs, 1191 complete and 0 interrupted iterations
-transfers   [  69% ] 0999/1000 VUs  20.6s/30s  500.00 iters/s
+running (0m28.0s), 009/100 VUs, 7524 complete and 0 interrupted iterations
+transfers   [  42% ] 009/100 VUs  0m25.1s/1m0s  300.00 iters/s
 
-running (0m28.7s), 1000/1000 VUs, 1305 complete and 0 interrupted iterations
-transfers   [  72% ] 1000/1000 VUs  21.6s/30s  500.00 iters/s
+running (0m29.0s), 002/100 VUs, 7830 complete and 0 interrupted iterations
+transfers   [  44% ] 002/100 VUs  0m26.1s/1m0s  300.00 iters/s
 
-running (0m29.7s), 1000/1000 VUs, 1430 complete and 0 interrupted iterations
-transfers   [  75% ] 1000/1000 VUs  22.6s/30s  500.00 iters/s
+running (0m30.0s), 002/100 VUs, 8130 complete and 0 interrupted iterations
+transfers   [  45% ] 002/100 VUs  0m27.1s/1m0s  300.00 iters/s
 
-running (0m30.7s), 1000/1000 VUs, 1561 complete and 0 interrupted iterations
-transfers   [  79% ] 1000/1000 VUs  23.6s/30s  500.00 iters/s
+running (0m31.0s), 003/100 VUs, 8430 complete and 0 interrupted iterations
+transfers   [  47% ] 003/100 VUs  0m28.1s/1m0s  300.00 iters/s
 
-running (0m31.7s), 1000/1000 VUs, 1676 complete and 0 interrupted iterations
-transfers   [  82% ] 1000/1000 VUs  24.6s/30s  500.00 iters/s
+running (0m32.0s), 003/100 VUs, 8729 complete and 0 interrupted iterations
+transfers   [  49% ] 003/100 VUs  0m29.1s/1m0s  300.00 iters/s
 
-running (0m32.7s), 1000/1000 VUs, 1780 complete and 0 interrupted iterations
-transfers   [  85% ] 1000/1000 VUs  25.6s/30s  500.00 iters/s
+running (0m33.0s), 002/100 VUs, 9030 complete and 0 interrupted iterations
+transfers   [  50% ] 002/100 VUs  0m30.1s/1m0s  300.00 iters/s
 
-running (0m33.7s), 1000/1000 VUs, 1888 complete and 0 interrupted iterations
-transfers   [  89% ] 1000/1000 VUs  26.6s/30s  500.00 iters/s
+running (0m34.0s), 003/100 VUs, 9329 complete and 0 interrupted iterations
+transfers   [  52% ] 003/100 VUs  0m31.1s/1m0s  300.00 iters/s
 
-running (0m34.7s), 1000/1000 VUs, 2002 complete and 0 interrupted iterations
-transfers   [  92% ] 1000/1000 VUs  27.6s/30s  500.00 iters/s
+running (0m35.0s), 004/100 VUs, 9628 complete and 0 interrupted iterations
+transfers   [  54% ] 004/100 VUs  0m32.1s/1m0s  300.00 iters/s
 
-running (0m35.7s), 1000/1000 VUs, 2063 complete and 0 interrupted iterations
-transfers   [  95% ] 1000/1000 VUs  28.6s/30s  500.00 iters/s
+running (0m36.0s), 002/100 VUs, 9930 complete and 0 interrupted iterations
+transfers   [  55% ] 002/100 VUs  0m33.1s/1m0s  300.00 iters/s
 
-running (0m36.7s), 1000/1000 VUs, 2164 complete and 0 interrupted iterations
-transfers   [  99% ] 1000/1000 VUs  29.6s/30s  500.00 iters/s
+running (0m37.0s), 002/100 VUs, 10230 complete and 0 interrupted iterations
+transfers   [  57% ] 002/100 VUs  0m34.1s/1m0s  300.00 iters/s
 
-running (0m37.7s), 0856/1000 VUs, 2348 complete and 0 interrupted iterations
-transfers ↓ [ 100% ] 1000/1000 VUs  30s  500.00 iters/s
+running (0m38.0s), 002/100 VUs, 10530 complete and 0 interrupted iterations
+transfers   [  59% ] 002/100 VUs  0m35.1s/1m0s  300.00 iters/s
 
-running (0m38.7s), 0775/1000 VUs, 2429 complete and 0 interrupted iterations
-transfers ↓ [ 100% ] 1000/1000 VUs  30s  500.00 iters/s
+running (0m39.0s), 002/100 VUs, 10830 complete and 0 interrupted iterations
+transfers   [  60% ] 002/100 VUs  0m36.1s/1m0s  300.00 iters/s
 
-running (0m39.7s), 0671/1000 VUs, 2533 complete and 0 interrupted iterations
-transfers ↓ [ 100% ] 1000/1000 VUs  30s  500.00 iters/s
+running (0m40.0s), 002/100 VUs, 11130 complete and 0 interrupted iterations
+transfers   [  62% ] 002/100 VUs  0m37.1s/1m0s  300.00 iters/s
 
-running (0m40.7s), 0444/1000 VUs, 2760 complete and 0 interrupted iterations
-transfers ↓ [ 100% ] 1000/1000 VUs  30s  500.00 iters/s
+running (0m41.0s), 003/100 VUs, 11430 complete and 0 interrupted iterations
+transfers   [  64% ] 003/100 VUs  0m38.1s/1m0s  300.00 iters/s
 
-running (0m41.7s), 0223/1000 VUs, 2981 complete and 0 interrupted iterations
-transfers ↓ [ 100% ] 1000/1000 VUs  30s  500.00 iters/s
+running (0m42.0s), 008/100 VUs, 11725 complete and 0 interrupted iterations
+transfers   [  65% ] 008/100 VUs  0m39.1s/1m0s  300.00 iters/s
 
-running (0m42.7s), 0020/1000 VUs, 3184 complete and 0 interrupted iterations
-transfers ↓ [ 100% ] 1000/1000 VUs  30s  500.00 iters/s
+running (0m43.0s), 002/100 VUs, 12030 complete and 0 interrupted iterations
+transfers   [  67% ] 002/100 VUs  0m40.1s/1m0s  300.00 iters/s
 
-running (0m43.7s), 0020/1000 VUs, 3184 complete and 0 interrupted iterations
-transfers ↓ [ 100% ] 1000/1000 VUs  30s  500.00 iters/s
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57936->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57943->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57963->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57961->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57964->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57962->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57965->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57972->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57976->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57974->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57975->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57977->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57978->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57979->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57980->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57984->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57982->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57983->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57986->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
-time="2026-10-25T18:19:35+05:30" level=warning msg="Request Failed" error="Post \"http://localhost:3001/transfers\": read tcp 
-127.0.0.1:57985->127.0.0.1:3001: wsarecv: An existing connection was forcibly closed by the remote host."
+running (0m44.0s), 003/100 VUs, 12329 complete and 0 interrupted iterations
+transfers   [  69% ] 003/100 VUs  0m41.1s/1m0s  300.00 iters/s
 
-running (0m44.7s), 0000/1000 VUs, 3204 complete and 0 interrupted iterations
-transfers ✓ [ 100% ] 0000/1000 VUs  30s  500.00 iters/s
-time="2026-10-25T18:19:35+05:30" level=info msg="Invariants: {\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"all entries sum to 
-zero\",\n      \"ok\": true,\n      \"detail\": {\n        \"sum\": 0\n      }\n    },\n    {\n      \"name\": \"every transaction balances\",\n    
-  \"ok\": true,\n      \"detail\": []\n    },\n    {\n      \"name\": \"cached balance == sum(entries)\",\n      \"ok\": true,\n      \"detail\": 
-[]\n    },\n    {\n      \"name\": \"holds account == open holds\",\n      \"ok\": true,\n      \"detail\": {\n        \"ledger\": 26528062,\n      
-  \"open\": 26528062\n      }\n    },\n    {\n      \"name\": \"no negative user balances\",\n      \"ok\": true,\n      \"detail\": []\n    }\n  
-],\n  \"stats\": {\n    \"transactions\": 22097,\n    \"entries\": 44194,\n    \"accounts\": 715\n  }\n}" source=console
+running (0m45.0s), 002/100 VUs, 12630 complete and 0 interrupted iterations
+transfers   [  70% ] 002/100 VUs  0m42.1s/1m0s  300.00 iters/s
+
+running (0m46.0s), 002/100 VUs, 12930 complete and 0 interrupted iterations
+transfers   [  72% ] 002/100 VUs  0m43.1s/1m0s  300.00 iters/s
+
+running (0m47.0s), 002/100 VUs, 13230 complete and 0 interrupted iterations
+transfers   [  74% ] 002/100 VUs  0m44.1s/1m0s  300.00 iters/s
+
+running (0m48.0s), 003/100 VUs, 13529 complete and 0 interrupted iterations
+transfers   [  75% ] 003/100 VUs  0m45.1s/1m0s  300.00 iters/s
+
+running (0m49.0s), 019/100 VUs, 13813 complete and 0 interrupted iterations
+transfers   [  77% ] 019/100 VUs  0m46.1s/1m0s  300.00 iters/s
+
+running (0m50.0s), 002/100 VUs, 14130 complete and 0 interrupted iterations
+transfers   [  79% ] 002/100 VUs  0m47.1s/1m0s  300.00 iters/s
+
+running (0m51.0s), 003/100 VUs, 14429 complete and 0 interrupted iterations
+transfers   [  80% ] 003/100 VUs  0m48.1s/1m0s  300.00 iters/s
+
+running (0m52.0s), 002/100 VUs, 14730 complete and 0 interrupted iterations
+transfers   [  82% ] 002/100 VUs  0m49.1s/1m0s  300.00 iters/s
+
+running (0m53.0s), 004/100 VUs, 15028 complete and 0 interrupted iterations
+transfers   [  84% ] 004/100 VUs  0m50.1s/1m0s  300.00 iters/s
+
+running (0m54.0s), 002/100 VUs, 15330 complete and 0 interrupted iterations
+transfers   [  85% ] 002/100 VUs  0m51.1s/1m0s  300.00 iters/s
+
+running (0m55.0s), 004/100 VUs, 15628 complete and 0 interrupted iterations
+transfers   [  87% ] 004/100 VUs  0m52.1s/1m0s  300.00 iters/s
+
+running (0m56.0s), 013/100 VUs, 15919 complete and 0 interrupted iterations
+transfers   [  89% ] 013/100 VUs  0m53.1s/1m0s  300.00 iters/s
+
+running (0m57.0s), 082/100 VUs, 16150 complete and 0 interrupted iterations
+transfers   [  90% ] 082/100 VUs  0m54.1s/1m0s  300.00 iters/s
+
+running (0m58.0s), 110/129 VUs, 16393 complete and 0 interrupted iterations
+transfers   [  92% ] 110/129 VUs  0m55.1s/1m0s  300.00 iters/s
+
+running (0m59.0s), 185/202 VUs, 16539 complete and 0 interrupted iterations
+transfers   [  94% ] 185/202 VUs  0m56.1s/1m0s  300.00 iters/s
+
+running (1m00.0s), 271/272 VUs, 16636 complete and 0 interrupted iterations
+transfers   [  95% ] 271/272 VUs  0m57.1s/1m0s  300.00 iters/s
+
+running (1m01.0s), 396/397 VUs, 16680 complete and 0 interrupted iterations
+transfers   [  97% ] 396/397 VUs  0m58.1s/1m0s  300.00 iters/s
+
+running (1m02.0s), 528/528 VUs, 16705 complete and 0 interrupted iterations
+transfers   [  99% ] 528/528 VUs  0m59.1s/1m0s  300.00 iters/s
+
+running (1m03.0s), 503/545 VUs, 16982 complete and 0 interrupted iterations
+transfers ↓ [ 100% ] 524/545 VUs  1m0s  300.00 iters/s
+
+running (1m04.0s), 179/545 VUs, 17306 complete and 0 interrupted iterations
+transfers ↓ [ 100% ] 524/545 VUs  1m0s  300.00 iters/s
+time="2026-12-26T23:20:31+05:30" level=info msg="Invariants: {\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"all entries sum to zero\",\n      \"ok\": true,\n      \"detail\": {\n        \"sum\": 0\n      }\n    },\n    {\n      \"detail\": [],\n      \"name\": \"every transaction balances\",\n      \"ok\": true\n    },\n    {\n      \"detail\": [],\n      \"name\": \"cached balance == sum(entries)\",\n      \"ok\": true\n    },\n    {\n      \"detail\": {\n        \"open\": 0,\n        \"ledger\": 0\n      },\n      \"name\": \"holds account == open holds\",\n      \"ok\": true\n    },\n    {\n      \"detail\": [],\n      \"name\": \"no negative user balances\",\n      \"ok\": true\n    }\n  ],\n  \"stats\": {\n    \"entries\": 35402,\n    \"accounts\": 206,\n    \"transactions\": 17701\n  }\n}" source=console
 
 
   █ THRESHOLDS 
 
     checks
-    ✗ 'rate>0.99' rate=98.78%
+    ✓ 'rate>0.99' rate=100.00%
 
     http_req_duration{name:transfer}
-    ✗ 'p(99)<150' p(99)=29.78s
+    ✗ 'p(99)<150' p(99)=2.73s
 
     http_req_failed{name:transfer}
-    ✗ 'rate<0.01' rate=1.21%
+    ✓ 'rate<0.01' rate=0.00%
 
 
   █ TOTAL RESULTS 
 
-    checks_total.......: 3204   71.668127/s
-    checks_succeeded...: 98.78% 3165 out of 3204
-    checks_failed......: 1.21%  39 out of 3204
+    checks_total.......: 17485   270.453177/s
+    checks_succeeded...: 100.00% 17485 out of 17485
+    checks_failed......: 0.00%   0 out of 17485
 
-    ✗ transfer accepted (201) or business-rejected (422)
-      ↳  98% — ✓ 3165 / ✗ 39
+    ✓ transfer accepted (201) or business-rejected (422)
 
     HTTP
-    http_req_duration..............: avg=8.26s min=4.09ms  med=3.49s max=30.1s p(90)=27.86s p(95)=28.98s
-      { expected_response:true }...: avg=8.12s min=4.09ms  med=3.45s max=29.9s p(90)=27.73s p(95)=28.85s
-      { name:transfer }............: avg=9.29s min=67.13ms med=3.99s max=30.1s p(90)=27.96s p(95)=29.2s 
-    http_req_failed................: 1.08%  39 out of 3605
-      { name:transfer }............: 1.21%  39 out of 3204
-    http_reqs......................: 3605   80.637827/s
+    http_req_duration..............: avg=148.23ms min=2.53ms med=9.4ms  max=3.37s p(90)=185.18ms p(95)=1.01s
+      { expected_response:true }...: avg=148.23ms min=2.53ms med=9.4ms  max=3.37s p(90)=185.18ms p(95)=1.01s
+      { name:transfer }............: avg=151.45ms min=3.56ms med=9.61ms max=3.37s p(90)=193.15ms p(95)=1.05s
+    http_req_failed................: 0.00%  0 out of 17886
+      { name:transfer }............: 0.00%  0 out of 17485
+    http_reqs......................: 17886  276.655735/s
 
     EXECUTION
-    dropped_iterations.............: 11797  263.87918/s
-    iteration_duration.............: avg=9.3s  min=76.81ms med=3.99s max=30.1s p(90)=27.96s p(95)=29.21s
-    iterations.....................: 3204   71.668127/s
-    vus............................: 0      min=0          max=1000
-    vus_max........................: 1000   min=300        max=1000
+    dropped_iterations.............: 516    7.981346/s
+    iteration_duration.............: avg=151.63ms min=3.68ms med=9.8ms  max=3.37s p(90)=193.42ms p(95)=1.05s
+    iterations.....................: 17485  270.453177/s
+    vus............................: 179    min=0          max=528
+    vus_max........................: 545    min=100        max=545
 
     NETWORK
-    data_received..................: 1.6 MB 35 kB/s
-    data_sent......................: 1.0 MB 23 kB/s
+    data_received..................: 7.8 MB 121 kB/s
+    data_sent......................: 5.3 MB 81 kB/s
 
 
 
 
-running (0m44.7s), 0000/1000 VUs, 3204 complete and 0 interrupted iterations
-transfers ✓ [ 100% ] 0000/1000 VUs  30s  500.00 iters/s
-time="2026-10-25T18:19:36+05:30" level=error msg="thresholds on metrics 'checks, http_req_duration{name:transfer}, http_req_failed{name:transfer}' 
-have been crossed"
+running (1m04.7s), 000/545 VUs, 17485 complete and 0 interrupted iterations
+transfers ✓ [ 100% ] 000/545 VUs  1m0s  300.00 iters/s
+time="2026-12-26T23:20:32+05:30" level=error msg="thresholds on metrics 'http_req_duration{name:transfer}' have been crossed"

@@ -1,0 +1,15 @@
+# npm run invariants
+# 2026-12-26T23:20:33.4285557+05:30 on DESKTOP-RGQIQD7
+
+
+> ledgerflow@1.0.0 invariants
+> node scripts/check-invariants.js
+
+✔ all entries sum to zero
+✔ every transaction balances
+✔ cached balance == sum(entries)
+✔ holds account == open holds
+✔ no negative user balances
+
+17701 transactions, 35402 journal entries, 206 accounts
+Books balance: zero drift.

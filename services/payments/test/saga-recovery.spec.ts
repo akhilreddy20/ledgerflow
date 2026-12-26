@@ -1,4 +1,7 @@
+import { Logger } from '@nestjs/common';
 import { PaymentSaga } from '../src/payment.saga';
+
+Logger.overrideLogger(false); // keep test output clean
 
 /**
  * Unit tests for the saga recovery job (no infrastructure): a slow PSP must not let recovery passes

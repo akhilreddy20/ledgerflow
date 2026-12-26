@@ -1,3 +1,6 @@
+# npm run e2e -- --chaos
+# 2026-12-26T23:19:09.0112606+05:30 on DESKTOP-RGQIQD7
+
 
 > ledgerflow@1.0.0 e2e
 > node scripts/e2e.js --chaos
@@ -8,11 +11,15 @@
   ✔ payments ready (http://localhost:3002)
   ✔ notifications ready (http://localhost:3003)
 
+▶ Pre-flight
+  ✔ 0 payment(s) in flight from earlier runs
+  ✔ payments saga timers: timeout 20000ms, recovery every 2000ms
+
 ▶ Create a customer wallet and a merchant, top up the wallet with ₹1,000
   ✔ customer balance ₹1000.00
 
 ▶ 1. Happy path: pay ₹250 -> HoldFunds -> PSP payout -> CaptureHold -> COMPLETED
-  ✔ accepted with 202, status PENDING (id 001a57f5-ff52-44fb-8f94-e3694b2e8db4)
+  ✔ accepted with 202, status PENDING (id 6fbc1dcd-cbb8-4b9e-b950-a5d0a397e6dc)
   ✔ final status COMPLETED
   history: PENDING -> FUNDS_HELD -> CAPTURING -> COMPLETED
 
@@ -27,24 +34,24 @@
   ✔ customer balance unchanged - held funds were returned
 
 ▶ 4. Insufficient funds -> ledger rejects the hold -> FAILED, nothing moves
-  ✔ FAILED: INSUFFICIENT_FUNDS: Account 4cbf3d38-a715-4e66-ba4a-546abe6eec78 has 75000 available, needs 10000000
+  ✔ FAILED: INSUFFICIENT_FUNDS: Account 27150ebb-1d70-4ddf-8a4d-3c8df05e6e6c has 75000 available, needs 10000000
 
 ▶ 5. PSP is slow (magic amount ₹15.04): client times out, retries with the same key, paid exactly once
-  ✘ final status FUNDS_HELD after 1 PSP attempt(s)
+  ✔ final status COMPLETED after 3 PSP attempt(s)
 
 ▶ 6. PSP outage (magic amount ₹15.03 always 503): retries -> circuit breaker -> saga timeout -> compensation
   ✔ funds held, PSP failing... (status FUNDS_HELD)
-  circuit breaker: {"name":"psp","state":"CLOSED","recentFailures":2,"openedAt":null}
-  ✘ final status FUNDS_HELD: null
-  ✘ customer made whole by the compensating ReleaseHold
+  circuit breaker: {"name":"psp","state":"CLOSED","recentFailures":3,"openedAt":null}
+  ✔ final status FAILED: SAGA_TIMEOUT after 6 PSP attempts
+  ✔ customer made whole by the compensating ReleaseHold
 
 ▶ Final balances
-  ✘ customer ₹719.93
-  ✘ merchant ₹250.00
+  ✔ customer ₹734.96
+  ✔ merchant ₹265.04
 
 ▶ Notifications (consumed from payments.events)
   ✔ 2 notifications for payment 1
-  Your payment of ₹250.00 was sent (ref po_dcb12eb8d74e4acd9abb).
+  Your payment of ₹250.00 was sent (ref po_8b1f915a4ef643eea5e8).
   You received ₹250.00.
 
 ▶ Ledger invariants (double-entry books must balance)
@@ -54,4 +61,4 @@
   ✔ holds account == open holds
   ✔ no negative user balances
 
-5 check(s) failed
+All checks passed
