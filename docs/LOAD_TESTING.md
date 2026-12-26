@@ -63,7 +63,14 @@ Write the resume numbers from this table, not from the template. A defensible nu
 
 ## Finding: the tail is inside the stack, not Windows port forwarding
 
-At 200 TPS the server's own histogram (`node scripts/server-latency.js`) shows p99 ~398 ms against k6's 409 ms, so the stalls happen inside ledger/Postgres. The median is 8 ms and p95 92 ms; a minority of requests wait hundreds of ms. Most likely cause on Docker Desktop: commit (fsync) latency spikes on the WSL2 virtual disk, amplified because a stalled transaction holds its pool connection and row locks. Check with the diagnosis profile (`docker-compose.diag.yml`, Postgres on a RAM disk, never a reportable number): if p99 collapses there, the disk is the bottleneck.
+At 200 TPS the server's own histogram (`node scripts/server-latency.js`) shows p99 ~398 ms against k6's 409 ms, so the stalls happen inside ledger/Postgres. The median is 8 ms and p95 92 ms; a minority of requests wait hundreds of ms. Most likely cause on Docker Desktop: commit (fsync) latency spikes on the WSL2 virtual disk, amplified because a stalled transaction holds its pool connection and row locks. Checked with the diagnosis profile (`docker-compose.diag.yml`, Postgres on a RAM disk, never a reportable number), same 200 TPS:
+
+| Postgres storage | p50 | p95 | p99 (k6) | p99 (server) | < 150 ms (server) | dropped |
+|---|---|---|---|---|---|---|
+| WSL2 disk (normal) | 8.2 ms | 92 ms | 409 ms (another run: ~1.0 s) | ~398 ms | 97.1% | 11 |
+| RAM disk (diagnosis) | 7.1 ms | 75 ms | 202 ms | ~182 ms | 98.7% | 0 |
+
+So disk commit latency causes roughly half of the tail and all of the run-to-run variance. The remaining ~200 ms p99 at only ~20 concurrent requests points at CPU scheduling on a laptop where k6, Postgres, Kafka and four Node services share the same WSL2 VM (and Node GC pauses), not at lock contention or pool exhaustion. On dedicated hardware (separate load generator, Postgres on local NVMe) both causes shrink; that is the honest interview answer.
 
 ## Reading the k6 output
 
