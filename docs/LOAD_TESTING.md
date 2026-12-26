@@ -55,10 +55,15 @@ On a laptop with 8+ cores, with the services on the host and 2-3 ledger instance
 
 | Date | Machine | Setup | Rate target | Achieved TPS | p95 | p99 | Errors | Drift |
 |---|---|---|---|---|---|---|---|---|
-| | e.g. M2 Pro, 32 GB | compose, 1 ledger | 1500 | | | | | ✔ |
+| 2026-12-26 | Windows laptop, Docker Desktop | compose perf profile, 1 ledger, 200 accounts | 300 | ~270 (3% dropped) | 1.06 s | > 150 ms (failed) | 0% | ✔ |
+| 2026-12-26 | same | same, k6 on host | 200 | ~189 (11 dropped) | 92 ms | 409 ms (server side ~398 ms; 97.1% < 150 ms) | 0% | ✔ (68,879 txns) |
 | | | host, 3 ledgers | 1500 | | | | | ✔ |
 
 Write the resume numbers from this table, not from the template. A defensible number such as "800 TPS at p99 95 ms on a laptop, with the bottleneck being lock contention on 200 accounts" is better than an inflated one you can't explain.
+
+## Finding: the tail is inside the stack, not Windows port forwarding
+
+At 200 TPS the server's own histogram (`node scripts/server-latency.js`) shows p99 ~398 ms against k6's 409 ms, so the stalls happen inside ledger/Postgres. The median is 8 ms and p95 92 ms; a minority of requests wait hundreds of ms. Most likely cause on Docker Desktop: commit (fsync) latency spikes on the WSL2 virtual disk, amplified because a stalled transaction holds its pool connection and row locks. Check with the diagnosis profile (`docker-compose.diag.yml`, Postgres on a RAM disk, never a reportable number): if p99 collapses there, the disk is the bottleneck.
 
 ## Reading the k6 output
 
