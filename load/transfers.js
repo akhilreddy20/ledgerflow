@@ -16,6 +16,7 @@ import http from 'k6/http';
 import { check, fail } from 'k6';
 import { Counter } from 'k6/metrics';
 import exec from 'k6/execution';
+import { sleep } from 'k6';
 
 const LEDGER = __ENV.LEDGER_URL || 'http://localhost:3001';
 const RATE = Number(__ENV.RATE || 300);
@@ -44,6 +45,8 @@ const scenario =
       };
 
 export const options = {
+  // include p(99) in the printed summary and in --summary-export JSON
+  summaryTrendStats: ['avg', 'min', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
   setupTimeout: '180s',
   scenarios: { transfers: scenario },
   thresholds: {
@@ -55,7 +58,20 @@ export const options = {
 
 const json = { headers: { 'Content-Type': 'application/json' } };
 
+/** `docker compose up -d` returns before the services finish booting (migrations, Kafka). Wait for /ready. */
+function waitForReady(urls) {
+  for (const url of urls) {
+    let ok = false;
+    for (let i = 0; i < 60 && !ok; i++) {
+      ok = http.get(`${url}/ready`, { timeout: '2s', tags: { name: 'ready' } }).status === 200;
+      if (!ok) sleep(1);
+    }
+    if (!ok) fail(`${url} not ready after 60s - check: docker compose ps`);
+  }
+}
+
 export function setup() {
+  waitForReady([LEDGER]);
   const ids = [];
   for (let i = 0; i < ACCOUNTS; i++) {
     const res = http.post(`${LEDGER}/accounts`, JSON.stringify({ name: `k6-${i}` }), json);

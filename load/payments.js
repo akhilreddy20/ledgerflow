@@ -10,12 +10,15 @@
 import http from 'k6/http';
 import { check, fail } from 'k6';
 import exec from 'k6/execution';
+import { sleep } from 'k6';
 
 const LEDGER = __ENV.LEDGER_URL || 'http://localhost:3001';
 const PAYMENTS = __ENV.PAYMENTS_URL || 'http://localhost:3002';
 const RATE = Number(__ENV.RATE || 200);
 
 export const options = {
+  // include p(99) in the printed summary and in --summary-export JSON
+  summaryTrendStats: ['avg', 'min', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
   setupTimeout: '120s',
   scenarios: {
     payments: {
@@ -35,7 +38,20 @@ export const options = {
 
 const headers = (key) => ({ 'Content-Type': 'application/json', 'Idempotency-Key': key });
 
+/** `docker compose up -d` returns before the services finish booting (migrations, Kafka). Wait for /ready. */
+function waitForReady(urls) {
+  for (const url of urls) {
+    let ok = false;
+    for (let i = 0; i < 60 && !ok; i++) {
+      ok = http.get(`${url}/ready`, { timeout: '2s', tags: { name: 'ready' } }).status === 200;
+      if (!ok) sleep(1);
+    }
+    if (!ok) fail(`${url} not ready after 60s - check: docker compose ps`);
+  }
+}
+
 export function setup() {
+  waitForReady([LEDGER, PAYMENTS]);
   const payers = [];
   for (let i = 0; i < 100; i++) {
     const id = http.post(`${LEDGER}/accounts`, JSON.stringify({ name: `payer-${i}` }), { headers: headers('x') }).json('id');

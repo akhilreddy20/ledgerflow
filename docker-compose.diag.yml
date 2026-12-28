@@ -1,0 +1,15 @@
+# DIAGNOSIS ONLY - never report numbers from this profile as LedgerFlow's performance.
+# Puts Postgres's data directory on a RAM disk and logs checkpoints, to test whether latency spikes
+# come from disk writes (WSL2 virtual disk) rather than from the code:
+#   docker compose down -v
+#   docker compose -f docker-compose.yml -f docker-compose.perf.yml -f docker-compose.diag.yml up -d --build
+#   k6 run -e RATE=200 load/transfers.js
+# If p99 collapses here, the bottleneck is commit/fsync latency on the disk, not the application.
+services:
+  postgres:
+    tmpfs:
+      - /var/lib/postgresql/data:size=1g
+    volumes: !override
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    command: ["postgres", "-c", "max_connections=300", "-c", "shared_buffers=256MB",
+              "-c", "log_checkpoints=on", "-c", "track_io_timing=on"]
