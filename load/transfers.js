@@ -1,11 +1,16 @@
 /**
  * k6 load test: concurrent wallet-to-wallet transfers through the ledger.
  *
- *   k6 run load/transfers.js                         # defaults: 1500 TPS for 60s
- *   k6 run -e RATE=500 -e DURATION=30s load/transfers.js
+ *   k6 run load/transfers.js                                   # 300 TPS for 60s (laptop-safe default)
+ *   k6 run -e RATE=800 -e DURATION=60s load/transfers.js       # push harder
+ *   k6 run -e MODE=ramp -e RATE=1500 load/transfers.js         # ramp 50 -> RATE to find the knee
+ *   k6 run --summary-export docs/evidence/k6-transfers.json load/transfers.js   # machine-readable result
+ *
+ * VUs are capped (MAX_VUS, default 2 x RATE, max 600). When the system cannot keep up, k6 reports
+ * dropped_iterations instead of stacking up thousands of queued requests with 30s latencies - the
+ * achieved rate is then your real capacity.
  *
  * After the run, teardown() calls /admin/invariants and FAILS the test if the books do not balance.
- * Record the numbers k6 prints (http_reqs rate, p(99)) - those are what go on your resume.
  */
 import http from 'k6/http';
 import { check, fail } from 'k6';
@@ -13,24 +18,36 @@ import { Counter } from 'k6/metrics';
 import exec from 'k6/execution';
 
 const LEDGER = __ENV.LEDGER_URL || 'http://localhost:3001';
-const RATE = Number(__ENV.RATE || 1500);
+const RATE = Number(__ENV.RATE || 300);
 const ACCOUNTS = Number(__ENV.ACCOUNTS || 200);
+const DURATION = __ENV.DURATION || '60s';
+const MAX_VUS = Number(__ENV.MAX_VUS || Math.min(600, RATE * 2));
 const insufficient = new Counter('insufficient_funds');
 
+const scenario =
+  __ENV.MODE === 'ramp'
+    ? {
+        executor: 'ramping-arrival-rate',
+        startRate: 50,
+        timeUnit: '1s',
+        preAllocatedVUs: Math.min(100, MAX_VUS),
+        maxVUs: MAX_VUS,
+        stages: [{ target: RATE, duration: __ENV.DURATION || '2m' }],
+      }
+    : {
+        executor: 'constant-arrival-rate',
+        rate: RATE,
+        timeUnit: '1s',
+        duration: DURATION,
+        preAllocatedVUs: Math.min(100, MAX_VUS),
+        maxVUs: MAX_VUS,
+      };
+
 export const options = {
-  setupTimeout: '120s',
-  scenarios: {
-    transfers: {
-      executor: 'constant-arrival-rate',
-      rate: RATE,
-      timeUnit: '1s',
-      duration: __ENV.DURATION || '60s',
-      preAllocatedVUs: Number(__ENV.VUS || 300),
-      maxVUs: Number(__ENV.MAX_VUS || 1000),
-    },
-  },
+  setupTimeout: '180s',
+  scenarios: { transfers: scenario },
   thresholds: {
-    'http_req_duration{name:transfer}': ['p(99)<150'],
+    'http_req_duration{name:transfer}': [`p(99)<${__ENV.P99_MS || 150}`],
     'http_req_failed{name:transfer}': ['rate<0.01'],
     checks: ['rate>0.99'],
   },
@@ -62,7 +79,7 @@ export default function (data) {
   const res = http.post(
     `${LEDGER}/transfers`,
     JSON.stringify({ fromAccountId: from, toAccountId: to, amount: 1 + Math.floor(Math.random() * 5000) }),
-    { headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, tags: { name: 'transfer' } },
+    { headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, tags: { name: 'transfer' }, timeout: '10s' },
   );
   if (res.status === 422) insufficient.add(1);
   check(res, { 'transfer accepted (201) or business-rejected (422)': (r) => r.status === 201 || r.status === 422 });

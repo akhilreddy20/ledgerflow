@@ -4,17 +4,33 @@
 
 | Test | Command | What it proves |
 |---|---|---|
-| Ledger transfers (sync) | `k6 run load/transfers.js` | Raw ledger write throughput and latency under row-lock contention; **zero drift** (teardown runs the invariant check and fails the run if the books don't balance) |
+| Ledger transfers (sync) | `k6 run load/transfers.js` (300 TPS default; `-e MODE=ramp -e RATE=1500` to find the knee) | Raw ledger write throughput and latency under row-lock contention; **zero drift** (teardown runs the invariant check and fails the run if the books don't balance) |
 | Payment saga (async) | `k6 run -e RATE=200 load/payments.js` | API acceptance latency; end-to-end saga throughput (watch the Grafana *Payment saga transitions* panel and `GET :3002/admin/stats`) |
 
 ## Procedure
 
-1. Use a fresh stack: `docker compose down -v && docker compose up -d --build`.
-2. Give Docker enough resources: at least 4 CPUs and 8 GB (Docker Desktop → Settings → Resources).
-3. Warm up: `k6 run -e RATE=200 -e DURATION=20s load/transfers.js`.
-4. Find the knee: run with `RATE=500, 1000, 1500, 2000…` and record the achieved `http_reqs` rate and `p(99)`. The knee is where p99 jumps or `dropped_iterations` appears.
-5. Keep the best stable rate where p99 stays below your target and `http_req_failed` is under 1%.
-6. After every run: `npm run invariants` must print *Books balance: zero drift.*
+1. Use a fresh stack in the **perf profile** (tracing off):
+   ```bash
+   docker compose down -v
+   docker compose -f docker-compose.yml -f docker-compose.perf.yml up -d --build
+   docker compose stop kafka-ui grafana jaeger     # optional on a laptop: frees CPU and RAM
+   ```
+2. Give Docker enough resources. On Windows with WSL2, Docker gets at most the memory set in `%UserProfile%\.wslconfig` (`[wsl2]` → `memory=8GB`, `processors=4`). Kafka and Kafka UI are JVMs and take a lot of it.
+3. Warm up: `k6 run -e RATE=100 -e DURATION=20s load/transfers.js`.
+4. Find the knee: `k6 run -e MODE=ramp -e RATE=1500 -e DURATION=2m load/transfers.js`, then watch where p99 jumps and `dropped_iterations` starts.
+5. Confirm a stable rate just below the knee: `k6 run -e RATE=<that rate> --summary-export docs/evidence/k6-transfers.json load/transfers.js`. Keep the one where p99 stays under your target and `http_req_failed` is under 1%.
+6. After every run, `npm run invariants` must print *Books balance: zero drift.*
+
+## Reading a collapsed run (what happened on the first Windows run)
+
+The first captured run (`docs/evidence/k6-transfers.txt`) targeted 500 TPS with up to 1,000 VUs on Docker Desktop with tracing on. It achieved about **72 TPS, p99 29.8 s, 1.2% errors and 11,797 dropped iterations**. The books still balanced, so correctness held, but the system was overloaded from the first seconds.
+
+When the target rate is above capacity, an open-model test keeps adding VUs. Each new request queues for one of the 30 DB connections, latency grows to tens of seconds, and requests that wait longer than the pool's 5 s connection timeout fail. Those numbers measure the queue, not the service. The scripts now cap VUs (2 × rate, at most 600) and time requests out at 10 s, so an overloaded run shows up as `dropped_iterations` while latency stays meaningful. Then lower the rate until the run is clean; that rate is your capacity.
+
+Likely reasons it was this low on that machine, in order of what to try:
+1. OpenTelemetry tracing on every request: use the perf profile.
+2. Everything (Postgres, Kafka, Jaeger, Grafana, Prometheus, Kafka UI, 4 services, k6 with 1,000 VUs) competing for the WSL2 VM's CPU and memory: stop the extras and raise the WSL limits.
+3. A single Node process for the ledger: see lever 2 below.
 
 ## Tuning levers (in order of impact)
 

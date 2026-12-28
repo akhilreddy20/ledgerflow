@@ -1,0 +1,57 @@
+# npm run e2e
+# 2026-12-26T23:18:13.0834263+05:30 on DESKTOP-RGQIQD7
+
+
+> ledgerflow@1.0.0 e2e
+> node scripts/e2e.js
+
+
+▶ Health checks
+  ✔ ledger ready (http://localhost:3001)
+  ✔ payments ready (http://localhost:3002)
+  ✔ notifications ready (http://localhost:3003)
+
+▶ Pre-flight
+  ✔ 0 payment(s) in flight from earlier runs
+
+▶ Create a customer wallet and a merchant, top up the wallet with ₹1,000
+  ✔ customer balance ₹1000.00
+
+▶ 1. Happy path: pay ₹250 -> HoldFunds -> PSP payout -> CaptureHold -> COMPLETED
+  ✔ accepted with 202, status PENDING (id c473c3bc-9934-4211-99f3-366276c978b8)
+  ✔ final status COMPLETED
+  history: PENDING -> FUNDS_HELD -> CAPTURING -> COMPLETED
+
+▶ 2. Idempotency: retry the exact same request with the same Idempotency-Key
+  ✔ same payment id returned - no second charge
+  ✔ served from the idempotency store (Idempotent-Replayed: true)
+  ✔ same key + different body -> 422 (rejected)
+
+▶ 3. PSP declines (magic amount ₹14.02) -> compensation releases the hold
+  ✔ final status FAILED: PSP_DECLINED: beneficiary bank rejected the transfer
+  history: PENDING -> FUNDS_HELD -> COMPENSATING -> FAILED
+  ✔ customer balance unchanged - held funds were returned
+
+▶ 4. Insufficient funds -> ledger rejects the hold -> FAILED, nothing moves
+  ✔ FAILED: INSUFFICIENT_FUNDS: Account fbb21822-6501-4e68-aa83-32dbc163738b has 75000 available, needs 10000000
+
+▶ 5. PSP is slow (magic amount ₹15.04): client times out, retries with the same key, paid exactly once
+  ✔ final status COMPLETED after 2 PSP attempt(s)
+
+▶ Final balances
+  ✔ customer ₹734.96
+  ✔ merchant ₹265.04
+
+▶ Notifications (consumed from payments.events)
+  ✔ 2 notifications for payment 1
+  Your payment of ₹250.00 was sent (ref po_7a40f62316844ef69e4e).
+  You received ₹250.00.
+
+▶ Ledger invariants (double-entry books must balance)
+  ✔ all entries sum to zero
+  ✔ every transaction balances
+  ✔ cached balance == sum(entries)
+  ✔ holds account == open holds
+  ✔ no negative user balances
+
+All checks passed

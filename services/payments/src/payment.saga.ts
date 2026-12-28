@@ -56,6 +56,11 @@ export class PaymentSaga implements OnApplicationBootstrap, OnApplicationShutdow
   private readonly sagaTimeoutMs = envInt('SAGA_TIMEOUT_MS', 5 * 60_000);
   private readonly maxPspAttempts = envInt('SAGA_MAX_PSP_ATTEMPTS', 8);
   private readonly stuckAfterMs = envInt('SAGA_STUCK_AFTER_MS', 30_000);
+  private readonly recoveryIntervalMs = envInt('SAGA_RECOVERY_INTERVAL_MS', 10_000);
+  private readonly recoveryBatch = envInt('SAGA_RECOVERY_BATCH', 50);
+  private readonly recoveryConcurrency = envInt('SAGA_RECOVERY_CONCURRENCY', 8);
+  /** Guards against overlapping passes: setInterval does not wait for the previous pass to finish. */
+  private recovering = false;
 
   constructor(
     private readonly payments: PaymentsService,
@@ -76,7 +81,7 @@ export class PaymentSaga implements OnApplicationBootstrap, OnApplicationShutdow
       maxAttempts: 3,
       handler: (msg) => this.handle(msg),
     });
-    const every = envInt('SAGA_RECOVERY_INTERVAL_MS', 10_000);
+    const every = this.recoveryIntervalMs;
     this.recoveryTimer = setInterval(() => this.recoverStuckPayments().catch((e) => this.logger.error(e.message)), every);
     this.logger.log(`Saga consuming ${Topics.LEDGER_EVENTS}; recovery every ${every}ms`);
   }
@@ -222,15 +227,39 @@ export class PaymentSaga implements OnApplicationBootstrap, OnApplicationShutdow
    * several replicas can run this concurrently without working on the same payment.
    */
   async recoverStuckPayments(): Promise<number> {
+    // A slow pass (PSP timeouts) must not overlap the next one: overlapping passes pile up concurrent PSP
+    // calls and DB connections exactly when the system is already struggling.
+    if (this.recovering) return 0;
+    this.recovering = true;
+    try {
+      return await this.recoveryPass();
+    } finally {
+      this.recovering = false;
+    }
+  }
+
+  /** Effective saga timers - lets tooling (e2e --chaos) check how this instance is configured. */
+  config() {
+    return {
+      sagaTimeoutMs: this.sagaTimeoutMs,
+      stuckAfterMs: this.stuckAfterMs,
+      recoveryIntervalMs: this.recoveryIntervalMs,
+      maxPspAttempts: this.maxPspAttempts,
+      recoveryBatch: this.recoveryBatch,
+      recoveryConcurrency: this.recoveryConcurrency,
+    };
+  }
+
+  private async recoveryPass(): Promise<number> {
     const claimed = await withTransaction(this.pool, async (tx) => {
       const { rows } = await tx.query<{ id: string }>(
         `SELECT id FROM payments
           WHERE status IN ('PENDING', 'FUNDS_HELD', 'CAPTURING', 'COMPENSATING')
             AND updated_at < now() - make_interval(secs => $1::double precision / 1000)
           ORDER BY updated_at
-          LIMIT 50
+          LIMIT $2
           FOR UPDATE SKIP LOCKED`,
-        [this.stuckAfterMs],
+        [this.stuckAfterMs, this.recoveryBatch],
       );
       if (rows.length) {
         await tx.query('UPDATE payments SET updated_at = now() WHERE id = ANY($1::uuid[])', [rows.map((r) => r.id)]);
@@ -238,15 +267,21 @@ export class PaymentSaga implements OnApplicationBootstrap, OnApplicationShutdow
       return rows.map((r) => r.id);
     });
 
-    for (const id of claimed) {
-      const p = await this.payments.find(id);
-      if (!p) continue;
-      try {
-        await this.recoverOne(p);
-      } catch (err: any) {
-        this.logger.warn(`Recovery of ${p.id} (${p.status}) failed: ${err.message}`);
+    // Bounded parallelism: one slow PSP call (up to timeout x retries) must not hold up the whole batch,
+    // but we also never fire `batch` PSP calls at once at a dependency that may be struggling.
+    const queue = [...claimed];
+    const worker = async () => {
+      for (let id = queue.shift(); id; id = queue.shift()) {
+        const p = await this.payments.find(id);
+        if (!p) continue;
+        try {
+          await this.recoverOne(p);
+        } catch (err: any) {
+          this.logger.warn(`Recovery of ${p.id} (${p.status}) failed: ${err.message}`);
+        }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: Math.min(this.recoveryConcurrency, queue.length) }, worker));
     if (claimed.length) this.logger.log(`Recovery pass handled ${claimed.length} stuck payment(s)`);
     return claimed.length;
   }

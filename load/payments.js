@@ -23,8 +23,8 @@ export const options = {
       rate: RATE,
       timeUnit: '1s',
       duration: __ENV.DURATION || '60s',
-      preAllocatedVUs: 100,
-      maxVUs: 500,
+      preAllocatedVUs: 50,
+      maxVUs: Number(__ENV.MAX_VUS || Math.min(400, RATE * 2)),
     },
   },
   thresholds: {
@@ -52,7 +52,7 @@ export default function (data) {
   const res = http.post(
     `${PAYMENTS}/payments`,
     JSON.stringify({ payerAccountId: payer, payeeAccountId: data.merchant, amount: 100 + Math.floor(Math.random() * 10_000) }),
-    { headers: headers(`k6-pay-${exec.scenario.iterationInTest}-${Date.now()}`), tags: { name: 'create_payment' } },
+    { headers: headers(`k6-pay-${exec.scenario.iterationInTest}-${Date.now()}`), tags: { name: 'create_payment' }, timeout: '10s' },
   );
   check(res, { 'payment accepted (202)': (r) => r.status === 202 });
 }
